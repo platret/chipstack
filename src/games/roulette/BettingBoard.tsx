@@ -47,13 +47,6 @@ export function BettingBoard({ amounts, highlightNumbers, winningSpotIds, disabl
   const isHot = (nums: readonly number[]) =>
     highlightNumbers ? nums.some((n) => highlightNumbers.has(n)) : false
 
-  const ChipBadge = ({ id }: { id: string }) =>
-    amounts[id] ? (
-      <div className="pointer-events-none absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 animate-chip-bounce">
-        <Chip amount={amounts[id]!} size={26} />
-      </div>
-    ) : null
-
   return (
     <div className="select-none">
       <div className="flex gap-1">
@@ -70,7 +63,7 @@ export function BettingBoard({ amounts, highlightNumbers, winningSpotIds, disabl
           style={{ minHeight: 132, background: feltBg(0) }}
         >
           0
-          <ChipBadge id="straight:0" />
+          <ChipBadge amount={amounts['straight:0']} />
         </button>
 
         {/* Number grid + seams */}
@@ -100,7 +93,7 @@ export function BettingBoard({ amounts, highlightNumbers, winningSpotIds, disabl
                     style={{ gridColumn: col + 1, gridRow: row + 1, background: feltBg(n) }}
                   >
                     {n}
-                    <ChipBadge id={sid} />
+                    <ChipBadge amount={amounts[sid]} />
                   </button>
                 )
               }),
@@ -172,6 +165,16 @@ export function BettingBoard({ amounts, highlightNumbers, winningSpotIds, disabl
       </div>
     </div>
   )
+}
+
+// Kept outside BettingBoard: a component defined during render is a new type each
+// time, so React would remount every chip and replay its bounce on every update.
+function ChipBadge({ amount }: { amount: number | undefined }) {
+  return amount ? (
+    <div className="pointer-events-none absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 animate-chip-bounce">
+      <Chip amount={amount} size={26} />
+    </div>
+  ) : null
 }
 
 function SeamLayer({
